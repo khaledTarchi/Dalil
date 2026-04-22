@@ -59,6 +59,29 @@ def create_app(config=None):
     # Ensure the SQLite database file and tables exist
     with app.app_context():
         db.create_all()
+        # Auto-seed the database for Render (since the database isn't pushed to GitHub)
+        if hasattr(app, '_is_seeding'):
+            pass
+        elif Wilaya.query.first() is None:
+            app._is_seeding = True
+            try:
+                from seed_data import WILAYAS, SERVICES, USERS
+                print("[run] Database is empty! Auto-seeding initial data...")
+                for w in WILAYAS:
+                    db.session.add(Wilaya(**w))
+                for s in SERVICES:
+                    db.session.add(Service(**s))
+                for u in USERS:
+                    user = User(email=u["email"], is_premium=u["is_premium"])
+                    user.set_password(u["password"])
+                    db.session.add(user)
+                db.session.commit()
+                print("[run] Auto-seeding complete.")
+            except Exception as e:
+                print(f"[run] Auto-seeding failed: {e}")
+                db.session.rollback()
+            finally:
+                del app._is_seeding
 
     # ---- Register routes ---------------------------------------------------
     _register_routes(app)
@@ -211,6 +234,11 @@ def _register_routes(app: Flask):
         try:
             reply = get_ai_response(message, location)
             return jsonify({"reply": reply})
+        except RuntimeError as exc:
+            if "GROQ_API_KEY is not configured" in str(exc):
+                return jsonify({"error": "Developer Setup Required: Please add the GROQ_API_KEY to your Render Environment Variables!"}), 500
+            app.logger.error("AI service error: %s", exc)
+            return jsonify({"error": "The AI guide is temporarily unavailable. Please try again."}), 500
         except Exception as exc:
             app.logger.error("AI service error: %s", exc)
             return jsonify({"error": "The AI guide is temporarily unavailable. Please try again."}), 500
