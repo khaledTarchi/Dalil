@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <!-- ── Meta ─────────────────────────────────────────────── -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <!-- ── SEO ─────────────────────────────────────────────── -->
+  <title>Dalil — Discover Algeria | AI Tourism Platform</title>
+  <meta name="description" content="Dalil is Algeria's premier AI-powered tourism platform. Discover 58 provinces, find hotels, guides, and transport, and chat with your smart Algerian travel guide." />
+  <meta name="keywords" content="Algeria tourism, Algerian travel, Sahara travel, Algiers, AI travel guide, Dalil" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="/" />
+
+  <!-- ── Open Graph ───────────────────────────────────────── -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Dalil — Discover Algeria" />
+  <meta property="og:description" content="AI-powered Algerian tourism platform. 58 provinces. Smart guide. Freemium marketplace." />
+  <meta property="og:image"       content="https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?w=1200&q=80" />
+  <meta property="og:url"         content="/" />
+
+  <!-- ── PWA ─────────────────────────────────────────────── -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#00c896" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dalil" />
+  <link rel="apple-touch-icon" href="https://placehold.co/180x180/00c896/ffffff?text=D" />
+
+  <!-- ── Fonts (preconnect for performance) ───────────────── -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- ── Stylesheet ───────────────────────────────────────── -->
+  <link rel="stylesheet" href="/static/css/main.css" />
+
+  <!-- ── Critical inline style (prevent FOUC) ─────────────── -->
+  <style>
+    html { background: #070d1a; }
+    #app { opacity: 0; transition: opacity 0.3s ease; }
+    #app.ready { opacity: 1; }
+
+    /* Safe area insets for iOS notch / home bar */
+    #bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      height: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .view { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
+  </style>
+</head>
+
+<body>
+  <!-- ── App root ─────────────────────────────────────────── -->
+  <!--
+    The entire UI is rendered by JavaScript into #app.
+    This minimal HTML ship ensures the PWA shell is immediately
+    parseable even before JS executes.
+  -->
+  <div id="app" role="application" aria-label="Dalil — Algeria Tourism Platform">
+
+    <!-- Splash / no-JS fallback shown until JS initialises -->
+    <noscript>
+      <div style="
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        min-height:100dvh;gap:1rem;padding:2rem;text-align:center;
+        font-family:system-ui,sans-serif;color:#f0f4ff;background:#070d1a;
+      ">
+        <div style="font-size:3rem;font-weight:900;background:linear-gradient(135deg,#00c896,#00a07a);
+                    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+          Dalil
+        </div>
+        <p style="color:#8899b4;max-width:340px">
+          This application requires JavaScript to run. Please enable JavaScript in your browser settings.
+        </p>
+      </div>
+    </noscript>
+
+  </div>
+
+  <!-- ── Main entry point (ES module) ─────────────────────── -->
+  <script type="module">
+    /*
+     * Import the app bootstrap. The SPA router takes over from here.
+     * type="module" gives us:
+     *   - Automatic defer semantics (runs after DOM parse)
+     *   - ES module scope isolation
+     *   - Native import/export support
+     */
+    import('/static/js/app.js')
+      .then(() => {
+        // Show the app once JS is loaded and running
+        document.getElementById('app').classList.add('ready');
+      })
+      .catch(err => {
+        console.error('Failed to load application:', err);
+        document.getElementById('app').innerHTML = `
+          <div style="
+            display:flex;flex-direction:column;align-items:center;justify-content:center;
+            min-height:100dvh;gap:1rem;padding:2rem;text-align:center;
+            font-family:system-ui,sans-serif;color:#f0f4ff;background:#070d1a;
+          ">
+            <div style="font-size:2rem;font-weight:900;color:#00c896">Dalil</div>
+            <p style="color:#8899b4">
+              Failed to load the application. Please refresh the page.
+            </p>
+            <button onclick="location.reload()" style="
+              padding:.75rem 1.5rem;background:#00c896;color:#fff;
+              border:none;border-radius:.5rem;font-weight:600;cursor:pointer;
+            ">Refresh</button>
+          </div>
+        `;
+        document.getElementById('app').classList.add('ready');
+      });
+  </script>
+</body>
+</html>
