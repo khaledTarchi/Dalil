@@ -234,7 +234,13 @@ def _register_routes(app: Flask):
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
+# 1. تم استخراج تعريف التطبيق ليكون متاحاً لخادم Gunicorn على Render
+application = create_app()
+
 if __name__ == "__main__":
-    application = create_app()
-    print("\n  Dalil PWA running at http://127.0.0.1:5000\n")
-    application.run(debug=True, host="0.0.0.0", port=5000)
+    # 2. الحصول على المنفذ بشكل ديناميكي من بيئة Render (أو 5000 محلياً)
+    port = int(os.environ.get("PORT", 5000))
+    print(f"\n  Dalil PWA running on port {port}\n")
+    
+    # 3. تشغيل التطبيق بـ debug=False لأغراض الأمان في الإنتاج
+    application.run(debug=False, host="0.0.0.0", port=port)
